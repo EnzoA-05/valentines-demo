@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Valentine Invite</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        background: #ffd6e7;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .card {
+        background: white;
+        width: 350px;
+        padding: 30px 25px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        position: relative;
+        z-index: 2;
+    }
+
+    .emoji {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+
+    .question {
+        font-size: 22px;
+        margin: 20px 0;
+    }
+
+    .buttons {
+        position: relative;
+        height: 80px;
+    }
+
+    button {
+        padding: 10px 25px;
+        font-size: 16px;
+        border-radius: 25px;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.25s ease, scale 0.25s ease;
+        position: absolute;
+    }
+
+    #yesBtn {
+        background: #e63946;
+        color: white;
+        left: 50%;
+        transform: translateX(-120%);
+    }
+
+    #noBtn {
+        background: white;
+        color: black;
+        border: 1px solid #333;
+        left: 50%;
+        transform: translateX(20%);
+    }
+
+    .hint {
+        font-size: 11px;
+        color: #777;
+        margin-top: 10px;
+    }
+
+    /* Celebration state */
+    body.celebrate {
+        background: radial-gradient(circle at bottom, #ff9a9e, #fad0c4);
+    }
+
+    body.celebrate::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+            radial-gradient(circle, #fff 2px, transparent 3px),
+            radial-gradient(circle, #fff 2px, transparent 3px);
+        background-size: 100px 100px;
+        animation: fireworks 1.5s infinite;
+        opacity: 0.7;
+        z-index: 1;
+    }
+
+    @keyframes fireworks {
+        0% { background-position: 0 0, 50px 50px; }
+        100% { background-position: 100px -100px, -50px 100px; }
+    }
+
+    .celebrate-content img {
+        width: 220px;
+        border-radius: 15px;
+        margin: 15px 0;
+    }
+
+    .celebrate-text {
+        font-size: 26px;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .date {
+        font-size: 16px;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+    <div class="emoji">❤️</div>
+    <div class="question">
+        Hi bebu, will you be my Valentine?
+    </div>
+
+    <div class="buttons">
+        <button id="yesBtn">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+
+    <div class="hint">try saying No</div>
+</div>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const taunt = document.getElementById("taunt");
+
+    let noCount = 0;
+    let yesScale = 1;
+    let noScale = 1;
+
+    // Track cumulative offset
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function dodge() {
+        // FAR movement relative to last position
+        const moveRangeX = 120; // ← bigger jump
+        const moveRangeY = 70;
+
+        const dx = (Math.random() * moveRangeX * 2) - moveRangeX;
+        const dy = (Math.random() * moveRangeY * 2) - moveRangeY;
+
+        offsetX += dx;
+        offsetY += dy;
+
+        // Clamp so it stays inside the card area
+        offsetX = Math.max(-180, Math.min(180, offsetX));
+        offsetY = Math.max(-70, Math.min(70, offsetY));
+
+        // Shrink No button gradually
+        noScale = Math.max(0.6, noScale - 0.05);
+
+        noBtn.style.transform = `
+            translate(${offsetX}px, ${offsetY}px)
+            scale(${noScale})
+        `;
+
+        noCount++;
+
+        if (noCount >= 3) {
+            taunt.textContent = "Why are you running?";
+        }
+
+        if (noCount >= 5) {
+            yesScale += 0.15;
+            yesBtn.style.transform = `translateX(-120%) scale(${yesScale})`;
+        }
+
+        if (noCount >= 10) {
+            yesBtn.classList.add("pulse");
+        }
+    }
+
+    // Click / Tap only
+    noBtn.addEventListener("click", dodge);
+    noBtn.addEventListener("touchstart", dodge);
+
+    yesBtn.addEventListener("click", () => {
+        document.body.classList.add("celebrate");
+
+        document.getElementById("card").innerHTML = `
+            <div class="emoji">💐</div>
+            <div style="font-size:26px;font-weight:bold;">YAAAAAAAY!</div>
+            <img src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif">
+            <div style="font-size:16px;">See you Feb 14, 2026 💋❤️</div>
+        `;
+    });
+</script>
+
+
+
+</body>
+</html>
